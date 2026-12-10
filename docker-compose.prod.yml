@@ -4,6 +4,16 @@ services:
     image: ${DOCKER_USERNAME}/cinema-app:latest
     container_name: cinema_main
     restart: unless-stopped
+    # Healthy when the app serves its start page on ${PORT}. The .NET image has bash but no curl or
+    # wget, so bash's /dev/tcp. Checked every 2 s while starting: Traefik routes nothing to the
+    # container until its first check passes.
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/${PORT} && printf 'GET / HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -1 <&3 | grep -q ' 200 '"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+      start_interval: 2s
 
     environment:
       - PORT=${PORT}
