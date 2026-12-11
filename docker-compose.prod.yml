@@ -57,6 +57,10 @@ services:
       - "traefik.http.middlewares.cinema-headers.headers.forceSTSHeader=true"
       - "traefik.http.middlewares.cinema-headers.headers.stsSeconds=31536000"
       - "traefik.http.middlewares.cinema-headers.headers.frameDeny=true"
+      # Content-Security-Policy: scripts from this site only; Google Fonts; inline styles (the
+      # bundle injects <style> tags); YouTube for the trailers. Tried in Chrome on ten routes
+      # (start, film pages, booking, Min sida, FAQ, jobs): no violations.
+      - "traefik.http.middlewares.cinema-headers.headers.contentSecurityPolicy=default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
       # --- 🔗 3. Aktivera skydden på routern ---
       - "traefik.http.routers.cinema.middlewares=cinema-limit,cinema-headers"
